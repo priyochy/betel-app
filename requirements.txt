@@ -1,9 +1,11 @@
 flask
 flask-compress
 gunicorn
-opencv-python-headless
-torch
-transformers
-pillow
+numpy
+scipy
+scikit-learn
 joblib
+pillow
+opencv-python-headless
+transformers
 tensorflow-cpu
