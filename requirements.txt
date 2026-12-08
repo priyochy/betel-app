@@ -1,0 +1,7 @@
+flask
+flask-compress
+gunicorn
+opencv-python-headless
+torch
+transformers
+pillow

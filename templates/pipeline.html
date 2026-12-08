@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% macro img(path, alt) %}<img src="{{ path }}" alt="{{ alt }}" loading="lazy" decoding="async">{% endmacro %}
+{% block body %}
+<section><h1>Project Pipeline</h1><p>Every step from raw images to a working web application.</p></section>
+<section><h2>1. Data Collection</h2><p>1000 original betel leaf photos in {{ class_names|length }} classes: {{ class_names|join(", ") }}.</p>
+  {{ img(url_for('static', filename='plots/sample_images.png'), 'Sample images') }}</section>
+<section><h2>2. Exploratory Data Analysis</h2><p>250 images per class, so the classes are balanced. Photo sizes range from 1200×1600 to 4640×3472.</p>
+  {{ img(url_for('static', filename='plots/class_distribution.png'), 'Class distribution') }}</section>
+<section><h2>3. Data Cleaning</h2><p>Image size, file size, brightness and duplicates were checked. Augmented copies in the zip are not used.</p></section>
+<section><h2>4. Preprocessing</h2><p>Every image is read as RGB and resized to 224 × 224.</p></section>
+<section><h2>5. Data Split</h2>
+  {% if dataset %}<p>Train {{ dataset.train }} · Validation {{ dataset.val }} · Test {{ dataset.test }} (stratified).</p>
+  <div class="scroll"><table>
+    <tr><th>Class</th><th>Original</th><th>Duplicates</th><th>Train</th><th>Validation</th><th>Test</th></tr>
+    {% for r in dataset.rows %}
+    <tr><td>{{ r.label }}</td><td>{{ r.original }}</td><td>{{ r.duplicates }}</td><td>{{ r.train }}</td><td>{{ r.val }}</td><td>{{ r.test }}</td></tr>
+    {% endfor %}
+    <tr class="used"><td>Total after cleaning</td><td></td><td></td><td>{{ dataset.train }}</td><td>{{ dataset.val }}</td><td>{{ dataset.test }}</td></tr>
+  </table></div>
+  {% if dataset.has_audit %}
+  <div class="scroll"><table>
+    <tr><th>Class</th><th>Share %</th><th>Avg width</th><th>Avg height</th><th>Avg file (MB)</th><th>Avg brightness</th><th>Augmented (not used)</th></tr>
+    {% for r in dataset.rows %}
+    <tr><td>{{ r.label }}</td><td>{{ r.share }}</td><td>{{ r.width }}</td><td>{{ r.height }}</td><td>{{ r.file_mb }}</td><td>{{ r.brightness }}</td><td>{{ r.augmented }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+  {% else %}<p>Stratified 70 / 15 / 15 split.</p>{% endif %}</section>
+<section><h2>6. Imbalance &amp; Augmentation</h2><p>Class weights are used. Flip, rotation and zoom are applied to CNN training images only.</p></section>
+<section><h2>7. Model 1: Handcrafted Features</h2><p>478 features: colour (128), texture LBP + GLCM (26), shape HOG (324). Logistic Regression and Random Forest are tuned with 5-fold cross validation.</p></section>
+<section><h2>8. Model 2: Automated Features</h2><p>A tuned standard CNN and a pretrained network (MobileNetV2 or EfficientNetB0, ImageNet weights) with fine-tuning.</p>
+  {% for title, name in plots if name == "learning_curve_cnn.png" %}{{ img(url_for('plot_file', name=name), title) }}{% endfor %}</section>
+<section><h2>9. Evaluation &amp; Deployment</h2><p>Accuracy, loss, precision, recall, F1 and confusion matrices. The chosen models are served by this Flask app.</p></section>
+{% endblock %}

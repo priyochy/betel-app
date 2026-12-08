@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betel Leaf Infection Detector</title>
+<style>
+:root{--g9:#17432a;--g7:#2e7d4f;--g3:#a8d8b4;--g1:#e6f5e9;--g0:#f5fbf6;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#1c2b21;line-height:1.6;background:linear-gradient(180deg,var(--g1),var(--g0) 420px,var(--w))}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(16px,calc(50% - 540px));background:#fffffff0;border-bottom:1px solid var(--g3)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font:bold 20px Georgia,serif;color:var(--g9)}
+nav a{padding:6px 16px;border-radius:30px;text-decoration:none;color:var(--g9)}nav a.on{background:var(--g7);color:#fff}
+.logo{width:42px;height:42px;animation:sway 3s ease-in-out infinite;transform-origin:50% 0}
+.logo .v{stroke-dasharray:60;animation:draw 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(9deg)}}@keyframes draw{0%{stroke-dashoffset:60}60%,100%{stroke-dashoffset:0}}
+header{text-align:center;padding:56px 16px 24px}header h1{font-size:clamp(28px,5vw,46px);color:var(--g9)}
+h1,h2,h3{font-family:Georgia,serif;margin:0 0 10px;color:var(--g9)}
+main{max-width:1112px;margin:0 auto;padding:0 16px}
+section{background:var(--w);border:1px solid var(--g1);border-radius:20px;padding:26px;margin:22px 0;box-shadow:0 10px 30px #17432a12}
+.drop{display:block;text-align:center;padding:48px 16px;border:2px dashed var(--g7);border-radius:18px;background:var(--g0);cursor:pointer}
+.drop:hover,.drop.over{background:var(--g1)}.drop input{margin-top:12px}
+.cols,.samples,.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.samples{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.gallery{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.samples img,.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid var(--g1)}
+.samples img{cursor:grab;transition:.2s}.samples img:hover{transform:translateY(-5px);border-color:var(--g7)}
+figure{margin:0;text-align:center}
+.panel{background:var(--g0);border:1px solid var(--g3);border-radius:16px;padding:18px}
+.label,.big{font:bold 26px Georgia,serif;color:var(--g7)}.big{font-size:42px}
+.bar{height:9px;background:var(--g1);border-radius:9px;margin-bottom:8px}.bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g3),var(--g7))}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+img{max-width:100%}.preview{display:block;max-width:300px;max-height:300px;border-radius:14px;margin:0 auto 14px}
+.scan{position:relative;width:fit-content;margin:auto;overflow:hidden}
+.scan:after{content:"";position:absolute;left:0;right:0;height:4px;background:#5ee68a;box-shadow:0 0 16px 6px #5ee68a99;animation:scan 1.6s ease-in-out 3 forwards;opacity:0}
+@keyframes scan{0%{top:0;opacity:1}50%{top:96%;opacity:1}100%{top:0;opacity:0}}
+.scroll{overflow-x:auto;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--g1);text-align:left}th{background:var(--g1)}.used{background:var(--g0);font-weight:bold}
+button{background:var(--g7);color:#fff;border:0;border-radius:8px;padding:8px 18px}
+.warn{color:#8a4b12}footer{text-align:center;padding:26px 16px;background:var(--g1);color:var(--g9);margin-top:34px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.theme{width:38px;height:38px;padding:0;border-radius:50%;background:var(--g1);color:var(--g9);border:1px solid var(--g3);display:grid;place-items:center;cursor:pointer}
+.theme svg{width:20px;height:20px}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}
+[data-theme=dark]{--g9:#d5f5d9;--g7:#43a05c;--g3:#2f6b40;--g1:#173d24;--g0:#102f1b;--w:#0d2616;color-scheme:dark}
+[data-theme=dark] body{color:#e3f3e5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%2366c27a' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M110 50C85 15 30 40 38 95c7 45 52 62 72 100 20-38 65-55 72-100C190 40 135 15 110 50zM110 50v135M110 80L65 65M110 80l45-15M110 112L55 100M110 112l55-12M110 145l-37-8M110 145l37-8'/%3E%3C/svg%3E"),radial-gradient(circle at 20% 0,#1f5c30,#0a2012 55%,#05140b) fixed}
+[data-theme=dark] nav{background:#08200ff2}[data-theme=dark] section{box-shadow:0 12px 32px #0008;background:linear-gradient(145deg,#123520,#0b2314)}
+[data-theme=dark] .warn{color:#ffd08a}[data-theme=dark] nav a.on{color:#fff}
+img,svg{flex-shrink:0}body{overflow-wrap:break-word}.cols{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+@media(max-width:700px){nav{padding:10px 12px;justify-content:center}.brand{flex:1;min-width:0;font-size:clamp(13px,4.1vw,18px);gap:7px}.logo{width:32px;height:32px}
+nav a{order:2;padding:4px 10px;font-size:14px;white-space:nowrap}.theme{order:0}.links-break{order:1;flex-basis:100%}
+section{padding:16px;border-radius:16px;margin:14px 0}main{padding:0 10px}header{padding:24px 12px 4px}
+.samples{grid-template-columns:repeat(2,minmax(0,1fr))}.drop{padding:26px 10px}.drop input{max-width:100%}}
+@media(min-width:900px) and (min-height:560px){
+body.home{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.home nav{padding-top:8px;padding-bottom:8px}.home header{padding:1.5vh 16px 0}.home header h1{font-size:clamp(24px,4.5vh,40px);margin:0}
+.home main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.home section{margin:1vh 0;padding:1.6vh 22px}.home .drop{padding:3vh 16px}.home section p{margin:0 0 1vh}.home h2{font-size:20px;margin:0}
+.home .samples{display:flex;justify-content:center}.home .samples img{width:min(23vh,220px);height:min(23vh,220px)}
+.home footer{margin:0;padding:8px 16px;font-size:13px}}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--g7);z-index:60;transition:width .5s}
+#busy{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#000a}
+#busy.on{display:grid}#busy>div{background:var(--w);color:var(--g9);padding:22px 32px;border-radius:16px;text-align:center;border:1px solid var(--g3)}
+.spin{width:34px;height:34px;margin:0 auto 10px;border:4px solid var(--g3);border-top-color:var(--g7);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("betel-theme")||"dark"}catch(e){}</script>
+</head>
+<body class="{{ 'home' if request.endpoint == 'index' and not image and not error }}">
+<div id="bar"></div><div id="busy"><div><div class="spin"></div><b id="busytext">Analyzing leaf...</b></div></div>
+<nav><span class="brand"><svg class="logo" viewBox="0 0 48 48" aria-label="Betel leaf logo"><path fill="#2e7d4f" d="M24 12C18 2 3 8 5 21c2 11 13 15 19 25 6-10 17-14 19-25C45 8 30 2 24 12z"/><path class="v" fill="none" stroke="#e6f5e9" stroke-width="1.8" d="M24 12v30M24 20l-10-3M24 20l10-3M24 28l-11-2M24 28l11-2"/></svg>Betel Leaf Infection Detector</span>
+{% for url, text in [("index","Analyze"),("pipeline","Project Pipeline"),("performance","Performance")] %}
+  <a href="{{ url_for(url) }}" class="{{ 'on' if request.endpoint == url }}">{{ text }}</a>
+{% endfor %}
+  <span class="links-break"></span>
+  <button type="button" class="theme" id="theme" aria-label="Switch light or dark mode" title="Light / dark mode">
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.5A9 9 0 0 1 9.500 3a9 9 0 1 0 11.500 11.500z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg>
+  </button>
+</nav>
+{% block hero %}{% endblock %}
+<main>{% block body %}{% endblock %}</main>
+<footer>Machine Learning Course Project · Supervisor: MD. Zainal Abedin (Associate Professor & Chairman, CSE, FSET, USTC)</footer>
+<script>
+document.getElementById("theme").onclick = function () {
+  var r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("betel-theme", r.dataset.theme); } catch (e) {}
+};
+
+window.showBusy = function (t) { document.getElementById("busytext").textContent = t || "Loading..."; document.getElementById("busy").classList.add("on"); };
+document.querySelectorAll("nav a").forEach(function (a) { a.addEventListener("click", function () { document.getElementById("bar").style.width = "85%"; }); });
+window.addEventListener("pageshow", function () { document.getElementById("bar").style.width = "0"; document.getElementById("busy").classList.remove("on"); });
+(window.requestIdleCallback || function (f) { setTimeout(f, 800); })(function () {
+  document.querySelectorAll("nav a:not(.on)").forEach(function (a) { var l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); });
+});
+</script>
+</body>
+</html>

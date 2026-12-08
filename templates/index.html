@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block hero %}<header>
+  <h1>Detect Betel Leaf Infection</h1>
+  <div>Upload a leaf photo and compare the results of two trained models.</div>
+</header>{% endblock %}
+{% block body %}
+<section>
+  <form method="post" enctype="multipart/form-data" id="form">
+    <label class="drop" id="drop"><b>Drop a betel leaf photo here</b><br>or click to browse · JPG, PNG, WEBP · up to 25 MB<br>
+      <input type="file" name="image" id="image" accept="image/*"></label>
+    <input type="hidden" name="sample" id="sample">
+  </form>
+  {% if error %}<p class="warn">{{ error }}</p>{% endif %}
+  {% if image %}<div class="scan" style="margin-top:18px"><img class="preview" src="{{ image }}" alt="scanned leaf"></div>{% endif %}
+  {% if result %}
+  <div id="result">
+  <p class="{{ '' if result.agree else 'warn' }}">{{ "Both models predict the same class." if result.agree else "The two models disagree on this image." }}</p>
+  <div class="cols">
+    {% for key in ["handcrafted", "automated"] %}
+    <div class="panel">
+      <div>{{ key|capitalize }}: {{ comparison.final[key] }}</div>
+      <div class="label">{{ result[key].label }}</div>
+      <p>Confidence {{ result[key].confidence }}%, time {{ result[key].time_ms }} ms</p>
+      {% for name, score in result[key].scores %}
+      <div class="row"><span>{{ name }}</span><span>{{ score }}%</span></div>
+      <div class="bar"><span style="width: {{ score }}%"></span></div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <h2 style="margin-top:24px">Detection analysis</h2>
+  {% if result.area is not none %}<p>Non-green share of the leaf: <b>{{ result.area }}%</b> (colour-based estimate; shadows and glare can affect it).</p>{% endif %}
+  <div class="gallery">{% for title, src in result.views %}<figure><img src="{{ src }}" alt="{{ title }}"><figcaption>{{ title }}</figcaption></figure>{% endfor %}</div>
+  <h2 style="margin-top:24px">Why this result?</h2>
+  {% if result.unsure %}<p class="warn">Low certainty: a model is below 60% confidence or the two disagree. Do not treat this as a confirmed diagnosis.</p>{% endif %}
+  {% if result.heat %}<p>In the decision heatmap, red marks the areas that affected the CNN result most.</p>{% endif %}
+  {% for name, note in result.notes %}<p><b>{{ name }}:</b> {{ note }}</p>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% if not image and not error %}
+<section>
+  <h2>Sample Images</h2>
+  <p>To test, drag any of these sample images and drop it into the box above (on mobile, just tap an image).</p>
+  <div class="samples">{% for file, label in samples %}<img draggable="true" data-name="{{ file }}" src="{{ url_for('static', filename='samples/' + file) }}" alt="Sample image {{ loop.index }}">{% endfor %}</div>
+</section>
+{% else %}
+<p style="text-align:center"><a href="{{ url_for('index') }}"><button type="button">Scan another image</button></a></p>
+{% endif %}
+<script>
+  var form = document.getElementById("form"), input = document.getElementById("image"), drop = document.getElementById("drop");
+  function send() { showBusy("Analyzing leaf..."); form.submit(); }
+  // shrink big phone photos in the browser first: the upload becomes much faster
+  function shrink(file, done) {
+    if (!file.type.startsWith("image/") || file.size < 400 * 1024) return done(file);
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var s = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { done(b ? new File([b], "leaf.jpg", { type: "image/jpeg" }) : file); }, "image/jpeg", 0.92);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); done(file); };
+    im.src = url;
+  }
+  function submitFile(file) {
+    showBusy("Preparing photo...");
+    shrink(file, function (f) {
+      try { var dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; } catch (e) {}
+      send();
+    });
+  }
+  input.addEventListener("change", function () { if (input.files.length) submitFile(input.files[0]); });
+  document.querySelectorAll(".samples img").forEach(function (img) {
+    img.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/sample", img.dataset.name); });
+    img.addEventListener("click", function () {
+      if (!matchMedia("(pointer: coarse)").matches) return;
+      document.getElementById("sample").value = img.dataset.name; send();
+    });
+  });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault();
+    var name = e.dataTransfer.getData("text/sample");
+    if (name) { document.getElementById("sample").value = name; send(); }
+    else if (e.dataTransfer.files.length) submitFile(e.dataTransfer.files[0]);
+  });
+</script>
+{% endblock %}

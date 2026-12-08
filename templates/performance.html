@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<section><h1>Model Performance</h1><p>Measured on the unseen test set. Precision, recall and F1 are macro averages.</p>
+  <div class="cols">{% for m in used %}<div class="panel"><h2>{{ m.group }}</h2>{{ m.name }}<div class="big">{{ m.test_acc }}%</div>test accuracy</div>{% endfor %}</div></section>
+<section><h2>Model Comparison</h2><div class="scroll"><table>
+  <tr><th>Metric</th>{% for m in used %}<th>{{ m.name }}</th>{% endfor %}</tr>
+  {% for label, key in [("Accuracy","test_acc"),("Precision","precision"),("Recall","recall"),("F1-score","f1")] %}
+  <tr><td>{{ label }}</td>{% for m in used %}<td>{{ m[key] }}%<div class="bar"><span style="width:{{ m[key] }}%"></span></div></td>{% endfor %}</tr>
+  {% endfor %}
+</table></div></section>
+{% for title, name in plots %}<section><h2>{{ title }}</h2><img src="{{ url_for('plot_file', name=name) }}" alt="{{ title }}" loading="lazy" decoding="async"></section>{% endfor %}
+<section>
+  <h2>Model comparison</h2>
+  <div class="scroll"><table>
+    <tr><th>Model</th><th>Type</th><th>Train acc %</th><th>Val acc %</th><th>Test acc %</th><th>Train loss</th><th>Val loss</th><th>Test loss</th><th>Precision %</th><th>Recall %</th><th>F1 %</th><th>Time (ms)</th><th>Fit</th></tr>
+    {% for m in comparison.models %}
+    <tr class="{{ 'used' if m.used_in_app }}"><td>{{ m.name }}{{ " (used in app)" if m.used_in_app }}</td><td>{{ m.group }}, {{ m.role }}</td><td>{{ m.train_acc }}</td><td>{{ m.val_acc }}</td><td>{{ m.test_acc }}</td><td>{{ m.train_loss }}</td><td>{{ m.val_loss }}</td><td>{{ m.test_loss }}</td><td>{{ m.precision }}</td><td>{{ m.recall }}</td><td>{{ m.f1 }}</td><td>{{ m.time_ms }}</td><td>{{ m.diagnosis }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p>Lower loss is better. Precision, recall and F1 are macro averages on the test set. Underfitting means training accuracy below 80%. Overfitting means training accuracy is more than 10 points above validation accuracy. Times were measured during training in Colab.</p>
+  <h2>Best hyperparameters</h2>
+  <div class="scroll"><table>
+    {% for m in comparison.models %}<tr><th>{{ m.name }}</th><td>{{ m.params }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+{% endblock %}
