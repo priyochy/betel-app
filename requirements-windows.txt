@@ -1,0 +1,13 @@
+flask
+flask-compress
+numpy<2
+scipy
+scikit-learn
+joblib
+pillow
+opencv-python-headless
+scikit-image
+transformers
+tensorflow-cpu==2.15.1
+torch
+pywebview
